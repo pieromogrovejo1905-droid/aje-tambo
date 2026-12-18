@@ -29,7 +29,7 @@ header::after{content:"";position:absolute;left:46%;bottom:-30px;width:56px;heig
 .brand>img{height:40px;display:block}
 .brand .sep{width:1px;height:42px;background:rgba(255,255,255,.4)}
 .ajebox{background:#fff;border-radius:12px;padding:4px 8px;display:inline-flex;align-items:center;flex:none}.ajebox img{height:36px;width:auto;display:block}
-.tbbox{background:var(--tb);color:var(--tby);border-radius:12px;padding:7px 12px;font:800 22px/1.15 system-ui,sans-serif;letter-spacing:-.03em;flex:none}
+.tbbox{height:44px;width:auto;border-radius:999px;display:block;flex:none}
 .kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:600}
 .brand b{font:700 22px/1.15 system-ui,sans-serif;display:block;letter-spacing:-.01em}
 .badge-int{display:inline-block;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:#0b1f4d;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:middle}
@@ -130,7 +130,7 @@ a.lk{color:var(--accent);text-decoration:none;font-weight:600}
 
 <section class="login" id="vLogin" hidden>
   <form class="lbox" id="fLogin">
-    <div style="display:flex;align-items:center;gap:10px"><img src="img/free-azul.png" alt="Free" style="height:32px"><span class="ajebox" style="border:1px solid var(--line)"><img src="img/aje.png" alt="AJE" style="height:30px"></span><span class="tbbox" style="font-size:18px">tambo+</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><img src="img/free-azul.png" alt="Free" style="height:32px"><span class="ajebox" style="border:1px solid var(--line)"><img src="img/aje.png" alt="AJE" style="height:30px"></span><img class="tbbox" src="img/tambo.png" alt="Tambo" style="height:38px"></div>
     <h1 id="lTit">Canje Tambo · AJE</h1>
     <p id="lSub">Avance de la campaña en vivo</p>
     <label for="lU">Usuario</label><input id="lU" type="text" autocomplete="username" autocapitalize="none">
@@ -144,7 +144,7 @@ a.lk{color:var(--accent);text-decoration:none;font-weight:600}
 <div id="vDash" hidden>
 <header class="gut">
   <div class="wrap hwrap">
-    <div class="brand"><img src="img/free-blanco.png" alt="Free"><span class="sep"></span><span class="ajebox"><img src="img/aje.png" alt="AJE"></span><span class="tbbox" aria-label="Tambo">tambo+</span>
+    <div class="brand"><img src="img/free-blanco.png" alt="Free"><span class="sep"></span><span class="ajebox"><img src="img/aje.png" alt="AJE"></span><img class="tbbox" src="img/tambo.png" alt="Tambo">
       <div><span class="kick">Free × AJE</span><b>Canje Tambo<span class="badge-int" id="bInt" hidden>Interno Free</span></b></div></div>
     <div class="hright"><span class="pill"><i></i><span id="hUpd">Cargando…</span></span><button class="hbtn" id="bRef">Actualizar</button><button class="hbtn" id="bOut">Salir</button></div>
   </div>
