@@ -140,6 +140,24 @@ function verAccesos() {
   Logger.log('Accesos: pestaña Equipo (usuario y contrasena) · cliente: pestaña Config');
 }
 
+/** Borra los registros de prueba (id que empieza con "prueba-") y manda sus fotos a la papelera. */
+function borrarPruebas() {
+  ['Canjes', 'Merch', 'Fotos', 'Asistencia', 'Incidencias'].forEach(function (n) {
+    const sh = hoja_(n);
+    if (sh.getLastRow() < 2) return;
+    const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0];
+    for (let i = v.length - 1; i >= 1; i--) {
+      if (String(v[i][0]).indexOf('prueba-') !== 0) continue;
+      ['foto_boleta', 'foto', 'archivo'].forEach(function (k) {
+        const j = h.indexOf(k), m = j >= 0 && String(v[i][j]).match(/\/d\/([\w-]+)/);
+        if (m) try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { }
+      });
+      sh.deleteRow(i + 1);
+      Logger.log(n + ': borrado ' + v[i][0]);
+    }
+  });
+}
+
 function renovarTokenDashboard() {
   P.setProperty('DASH_TOKEN', Utilities.getUuid().replace(/-/g, '').slice(0, 20));
   verAccesos();

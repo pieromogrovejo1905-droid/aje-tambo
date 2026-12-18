@@ -2,7 +2,7 @@
 window.TB = {
   // URL de la app web de Apps Script (termina en /exec).
   // Vacío = modo demo: la app guarda todo solo en el celular y el dashboard muestra datos de ejemplo.
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwm80X5rzE9nb1vIkBCwc6uUIKXLBr2EhKveWhYZ4NC3jE8kL_5tBl2xyZBnDIMwNJ1/exec',
 
   CAMPANA: 'Canje Tambo · AJE',
   META_DIARIA: 10, // canjes por tienda al día si la programación no dice otra cosa
