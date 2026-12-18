@@ -1,5 +1,5 @@
 // Guarda la app de promotoras en el teléfono para que abra aunque no haya señal.
-const CACHE = 'tb-v3';
+const CACHE = 'tb-v4';
 const SHELL = ['./', 'index.html', 'app.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'img/free-blanco.png', 'img/aje.png', 'img/tambo.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

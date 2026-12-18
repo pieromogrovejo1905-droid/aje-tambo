@@ -254,13 +254,23 @@ function canje_(b, u) {
   const porMerch = unidadesPorMerch_();
   if (total < porMerch) throw val_('El canje necesita al menos ' + porMerch + ' unidades de bebidas AJE');
   if (!b.foto_boleta) throw val_('Falta la foto de la boleta');
-  const c = cuando_(b.capturado), subidas = [];
-  const fb = foto_(b.foto_boleta, c.fecha + '_' + c.hora.replace(':', '') + '_' + t.id + '_boleta', carpetaDia_(c.fecha), subidas);
+  let c = cuando_(b.capturado), nota = limpio_(b.nota);
+  // Pedido de Piero (18 dic): la campaña empezó el 17 y, por única vez, se pueden registrar los canjes de ese día.
+  // Config: canje_ayer_fecha (el día atrasado) y canje_ayer_hasta (último día en que se acepta). Vacío = apagado.
+  if (b.fecha_atrasada) {
+    const at = atrasado_();
+    if (!at || limpio_(b.fecha_atrasada) !== at.fecha) throw val_('Ya no se pueden registrar canjes de ese día');
+    const h = limpio_(b.hora_atrasada);
+    c = { fecha: at.fecha, hora: /^\d{2}:\d{2}$/.test(h) ? h : '' };
+    nota = ('Registrado después (' + ahora_().slice(0, 16) + ')' + (nota ? ' · ' + nota : '')).slice(0, 500);
+  }
+  const subidas = [];
+  const fb = foto_(b.foto_boleta, c.fecha + '_' + (c.hora || 'sinhora').replace(':', '') + '_' + t.id + '_boleta', carpetaDia_(c.fecha), subidas);
   return conLock_(function () {
     if (existeId_('Canjes', b.id)) { borrar_(subidas); return { ok: true, duplicado: true }; }
     agregar_('Canjes', Object.assign(fila, { id: b.id, registrado: ahora_(), fecha: c.fecha, hora: c.hora, promotora: u.nombre, usuario: u.usuario,
       tienda: t.id, tienda_nombre: t.nombre, total_unidades: total, merch_tipo: 'Toalla', merch_cant: Math.floor(total / porMerch),
-      foto_boleta: fb, nota: limpio_(b.nota), lat: num_(b.lat), lng: num_(b.lng),
+      foto_boleta: fb, nota: nota, lat: num_(b.lat), lng: num_(b.lng),
       fuera_programacion: programada_(u, t.id, c.fecha) ? '' : 'SI', validacion: 'Pendiente' }));
     return { ok: true, merch: Math.floor(total / porMerch), stock: stockDia_(c.fecha)[t.id] };
   });
@@ -482,7 +492,14 @@ function base_(u) {
     return r.fecha >= ayer && (esJefe_(u) || normUsuario_(r.promotora) === normUsuario_(u.usuario));
   });
   return { tiendas: tiendas_(false), programacion: prog, meta: metaDefault_(), unidades_por_merch: unidadesPorMerch_(),
-    stock: stockDia_(hoy), stock_fecha: hoy, promotoras: esJefe_(u) ? promotoras_() : [] };
+    stock: stockDia_(hoy), stock_fecha: hoy, promotoras: esJefe_(u) ? promotoras_() : [], canje_atrasado: atrasado_() };
+}
+
+/** ¿Se aceptan canjes atrasados? {fecha, hasta} o null. */
+function atrasado_() {
+  const c = config_(), f = limpio_(c.canje_ayer_fecha), h = limpio_(c.canje_ayer_hasta);
+  const hoy = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  return /^\d{4}-\d{2}-\d{2}$/.test(f) && /^\d{4}-\d{2}-\d{2}$/.test(h) && hoy <= h ? { fecha: f, hasta: h } : null;
 }
 
 function esJefe_(u) { return /^(supervisor|coordinador)/.test(String(u && u.rol || '')); }

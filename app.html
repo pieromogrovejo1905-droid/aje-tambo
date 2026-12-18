@@ -159,6 +159,7 @@
       <div class="stats" id="stock" style="margin-top:0"></div>
     </div>
     <button class="big" id="bAsis"><span class="ic">⏱</span><div><b id="bAsisT">Marcar entrada</b><span id="bAsisS">Selfie y ubicación al llegar a la tienda</span></div></button>
+    <button class="big" id="bCanjeAyer" hidden><span class="ic">↺</span><div><b>Registrar canje de ayer</b><span id="bCanjeAyerS">Solo por esta vez: los canjes del primer día</span></div></button>
     <button class="big main" id="bCanje"><span class="ic">+</span><div><b>Registrar canje</b><span id="bCanjeS">Bebidas AJE por marca, toalla y foto de la boleta</span></div></button>
     <button class="big" id="bInv" hidden><span class="ic">📦</span><div><b>Cargar toallas</b><span>Ingreso de merch al abrir la tienda (obligatorio) o ajuste</span></div></button>
     <button class="big" id="bFotos" hidden><span class="ic">📷</span><div><b>Subir fotos de la tienda</b><span>Exhibición, promotora, merch, clientes canjeando</span></div></button>
@@ -186,6 +187,12 @@
     <div class="card">
       <h2>Registrar canje</h2>
       <p class="sub" id="cTienda"></p>
+      <div id="cAyer" hidden>
+        <label for="cTiendaAyer" style="margin-top:0">Tienda donde fue el canje</label>
+        <select id="cTiendaAyer"></select>
+        <label for="cHoraAyer">Hora aproximada (opcional)</label>
+        <input type="time" id="cHoraAyer">
+      </div>
       <label style="margin-top:0">Bebidas AJE compradas, por marca</label>
       <div class="marcas" id="cMarcas"></div>
       <div class="calc" id="cCalc"></div>
@@ -283,6 +290,7 @@ let tiendas = LS.get('tiendas', C.TIENDAS);
 let prog = LS.get('prog', null);
 let metaDef = LS.get('meta', C.META_DIARIA);
 let porMerch = LS.get('porMerch', C.UNIDADES_POR_MERCH);
+let atrasado = LS.get('atrasado', null), modoAyer = false; // pedido de Piero 18/12: canjes del 17/12, solo por esta vez
 let stockSrv = LS.get('stock', null); // { fecha, data: { tienda: { toalla: {ingreso, entregado, stock} } } }
 const esJefe = () => sesion && /^(supervisor|coordinador)/.test(sesion.rol);
 const tiendaInfo = id => tiendas.find(t => t.id === id) || { id, nombre: id, distrito: '', direccion: '' };
@@ -313,7 +321,7 @@ function stockTienda(id) {
   const base = stockSrv && stockSrv.fecha === hoy() && stockSrv.data[id] ? stockSrv.data[id] : null;
   const s = {}; C.ITEMS.forEach(it => { const b = base && base[it.k]; s[it.k] = { ingreso: b ? Number(b.ingreso) : 0, entregado: b ? Number(b.entregado) : 0 }; });
   cola().filter(x => x.tienda === id && x.capturado && new Date(x.capturado).toLocaleDateString('en-CA', { timeZone: 'America/Lima' }) === hoy()).forEach(x => {
-    if (x.tipo === 'canje') s[C.MERCH].entregado += C.merch(x.total, porMerch);
+    if (x.tipo === 'canje' && !x.fecha_atrasada) s[C.MERCH].entregado += C.merch(x.total, porMerch);
     if (x.tipo === 'merch') C.ITEMS.forEach(it => { if (x.items[it.k]) s[it.k].ingreso += Number(x.items[it.k]); });
   });
   C.ITEMS.forEach(it => s[it.k].stock = s[it.k].ingreso - s[it.k].entregado);
@@ -361,6 +369,7 @@ function aplicarBase(r) {
   if (r.programacion) { prog = r.programacion; LS.set('prog', prog); }
   if (r.meta) { metaDef = r.meta; LS.set('meta', metaDef); }
   if (r.unidades_por_merch) { porMerch = r.unidades_por_merch; LS.set('porMerch', porMerch); }
+  if ('canje_atrasado' in r) { atrasado = r.canje_atrasado; LS.set('atrasado', atrasado); }
   if (r.stock) { stockSrv = { fecha: r.stock_fecha || hoy(), data: r.stock }; LS.set('stock', stockSrv); }
 }
 async function refrescar(forzar) {
@@ -447,13 +456,16 @@ function llenarTiendas() {
 function pintarInicio() {
   if (!sesion) return;
   const id = tiendaActual(), t = tiendaInfo(id), sinProg = !id;
-  const items = reg().items.filter(x => x.tienda === id), canjes = items.filter(x => x.tipo === 'canje');
+  const items = reg().items.filter(x => x.tienda === id), canjes = items.filter(x => x.tipo === 'canje' && !x.fecha_atrasada);
   const meta = metaDe(id);
   $('#iHola').textContent = `Hola, ${sesion.nombre.split(' ')[0]}`;
   $('#iFecha').textContent = new Date().toLocaleDateString('es-PE', { timeZone: 'America/Lima', weekday: 'long', day: 'numeric', month: 'long' }) + (id ? ' · ' + nombreTienda(t) : '');
   $('#hSub').textContent = id ? t.nombre : (esJefe() ? 'Supervisor' : 'Promotoras');
   $('#iSinProg').hidden = !sinProg;
   ['#bAsis', '#bCanje', '#bInc', '#bInv', '#bFotos'].forEach(b => $(b).disabled = sinProg);
+  const ayerT = tiendasAyer();
+  $('#bCanjeAyer').hidden = !ayerT.length;
+  if (ayerT.length) $('#bCanjeAyerS').textContent = `Solo por esta vez: los canjes del ${fechaCorta(atrasado.fecha)}`;
   $('#sCanjes').textContent = canjes.length; $('#sMeta').textContent = ' /' + meta;
   $('#sBar').style.width = (meta ? Math.min(100, canjes.length / meta * 100) : 0) + '%';
   $('#sUni').textContent = fmt(canjes.reduce((s, x) => s + x.total, 0));
@@ -506,6 +518,27 @@ $('#aGo').onclick = () => {
 };
 
 /* ---------- canje ---------- */
+function fechaCorta(f) { const [a, m, d] = f.split('-'); return `${d}/${m}`; }
+function tiendasAyer() {   // tiendas donde la sesión puede registrar canjes del día atrasado
+  if (!atrasado || !atrasado.fecha || hoy() > atrasado.hasta || DEMO) return [];
+  const ids = progHoy(atrasado.fecha).map(r => r.tienda);
+  return esJefe() ? ids.concat(tiendas.map(t => t.id).filter(id => !ids.includes(id))) : ids;
+}
+function tiendaCanje() { return modoAyer ? $('#cTiendaAyer').value : tiendaActual(); }
+function abrirCanje() {
+  $('#cAyer').hidden = !modoAyer;
+  C.MARCAS.forEach(m => $('#cu_' + m.k).value = 0);
+  $('#cNota').value = ''; err('#cErr'); limpiarFoto('cFotoB', 'Foto de la boleta (obligatoria)'); pintarCalculo(); pedirGPS(); ver('vCanje');
+}
+$('#bCanjeAyer').onclick = () => {
+  const ids = tiendasAyer(); if (!ids.length) return toast('Ya no se pueden registrar canjes de ese día.');
+  modoAyer = true;
+  $('#cTiendaAyer').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nombreTienda(tiendaInfo(id)))}</option>`).join('');
+  $('#cHoraAyer').value = '';
+  $('#cTienda').innerHTML = `<b style="color:#B45309">Canje del ${fechaCorta(atrasado.fecha)} (ayer)</b> · se guarda con esa fecha`;
+  abrirCanje();
+};
+$('#cTiendaAyer') && ($('#cTiendaAyer').onchange = () => pintarCalculo());
 function segmento(id, fn) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn && fn(b.dataset.f); }); }
 function segValor(id) { const b = $(id).querySelector('.on'); return b ? b.dataset.f : ''; }
 function segPoner(id, f) { [...$(id).children].forEach(x => x.classList.toggle('on', x.dataset.f === f)); }
@@ -514,7 +547,7 @@ $('#cMarcas').addEventListener('click', e => { const b = e.target.closest('butto
 $('#cMarcas').addEventListener('input', pintarCalculo);
 function unidades() { const u = {}; C.MARCAS.forEach(m => u[m.k] = Math.max(0, parseInt($('#cu_' + m.k).value, 10) || 0)); return u; }
 function pintarCalculo() {
-  const u = unidades(), total = Object.values(u).reduce((a, b) => a + b, 0), m = C.merch(total, porMerch), s = stockTienda(tiendaActual())[C.MERCH];
+  const u = unidades(), total = Object.values(u).reduce((a, b) => a + b, 0), m = C.merch(total, porMerch), s = modoAyer ? { stock: Infinity } : stockTienda(tiendaActual())[C.MERCH];
   C.MARCAS.forEach(x => $('#mr_' + x.k).classList.toggle('on', u[x.k] > 0));
   const falta = porMerch - (total % porMerch);
   $('#cCalc').innerHTML = `<h3>Entrega</h3><div class="prem"><div><b>${total}</b><span>Bebidas AJE</span></div><div><b>${m}</b><span>${m === 1 ? 'Toalla' : 'Toallas'}</span></div></div>` +
@@ -523,6 +556,7 @@ function pintarCalculo() {
     (m > s.stock ? `<div class="w">No alcanzan las toallas: quedan ${s.stock}.</div>` : '');
 }
 $('#bCanje').onclick = async () => {
+  modoAyer = false;
   const id = tiendaActual();
   if (stockTienda(id)[C.MERCH].ingreso <= 0 && !DEMO) {
     if (navigator.onLine) await refrescar(true);
@@ -534,18 +568,20 @@ $('#bCanje').onclick = async () => {
   if (DEMO && stockTienda(id)[C.MERCH].ingreso <= 0) return toast('Demo: entra como supervisor y carga las toallas de hoy primero.');
   if (!reg().items.some(x => x.tipo === 'asistencia' && x.tienda === id && x.marca === 'Entrada')) toast('Recuerda marcar tu entrada.');
   $('#cTienda').textContent = nombreTienda(tiendaInfo(id)) + ' · ' + hora();
-  C.MARCAS.forEach(m => $('#cu_' + m.k).value = 0);
-  $('#cNota').value = ''; err('#cErr'); limpiarFoto('cFotoB', 'Foto de la boleta (obligatoria)'); pintarCalculo(); pedirGPS(); ver('vCanje');
+  abrirCanje();
 };
 $('#cGo').onclick = () => {
-  const id = tiendaActual(), u = unidades(), total = Object.values(u).reduce((a, b) => a + b, 0), m = C.merch(total, porMerch);
+  const id = tiendaCanje(), u = unidades(), total = Object.values(u).reduce((a, b) => a + b, 0), m = C.merch(total, porMerch);
+  if (!id) return err('#cErr', 'Elige la tienda.');
   if (total < porMerch) return err('#cErr', `El canje necesita al menos ${porMerch} bebidas AJE.`);
   if (!fotos.cFotoB) return err('#cErr', 'Falta la foto de la boleta.');
-  const s = stockTienda(id)[C.MERCH];
+  const s = modoAyer ? { stock: Infinity } : stockTienda(id)[C.MERCH];
   if (m > s.stock && !confirm(`Según el sistema quedan ${s.stock} toallas y este canje entrega ${m}.\n¿Igual entregaste las ${m}?`)) return;
-  if (!encolar({ tipo: 'canje', tienda: id, unidades: u, total, nota: $('#cNota').value.trim(), foto_boleta: fotos.cFotoB, lat: gps && gps.lat, lng: gps && gps.lng, merch: m })) return;
+  const extra = modoAyer ? { fecha_atrasada: atrasado.fecha, hora_atrasada: $('#cHoraAyer').value } : {};
+  if (!encolar(Object.assign({ tipo: 'canje', tienda: id, unidades: u, total, nota: $('#cNota').value.trim(), foto_boleta: fotos.cFotoB, lat: gps && gps.lat, lng: gps && gps.lng, merch: m }, extra))) return;
+  const fueAyer = modoAyer; modoAyer = false;
   if (DEMO) demoMover(id, 'entregado', m);
-  toast(`Canje guardado · ${total} bebidas · ${m} ${m === 1 ? 'toalla' : 'toallas'}`); pintarInicio(); ver('vInicio');
+  toast(`Canje ${fueAyer ? 'de ayer ' : ''}guardado · ${total} bebidas · ${m} ${m === 1 ? 'toalla' : 'toallas'}`); pintarInicio(); ver('vInicio');
 };
 
 /* ---------- merch ---------- */
@@ -632,7 +668,7 @@ $('#bHist').onclick = () => {
   $('#hSubT').textContent = DEMO ? 'Modo demo: nada se envía.' : `${cola().length} por enviar`;
   $('#hList').innerHTML = items.length ? items.map(x => {
     const lugar = esc(tiendaInfo(x.tienda).nombre);
-    const t = x.tipo === 'canje' ? `Canje · ${x.total} bebidas · ${x.merch} ${x.merch === 1 ? 'toalla' : 'toallas'}<small>${C.MARCAS.filter(m => x.unidades[m.k]).map(m => `${x.unidades[m.k]} ${esc(m.n)}`).join(' · ')} · ${lugar}</small>`
+    const t = x.tipo === 'canje' ? `Canje${x.fecha_atrasada ? ' de ayer' : ''} · ${x.total} bebidas · ${x.merch} ${x.merch === 1 ? 'toalla' : 'toallas'}<small>${C.MARCAS.filter(m => x.unidades[m.k]).map(m => `${x.unidades[m.k]} ${esc(m.n)}`).join(' · ')} · ${lugar}</small>`
       : x.tipo === 'asistencia' ? `${x.marca}<small>${lugar}</small>`
       : x.tipo === 'merch' ? `${x.movimiento} de toallas<small>${C.ITEMS.filter(i => x.items[i.k]).map(i => `${x.items[i.k]} ${i.n.toLowerCase()}`).join(' · ')} · ${lugar}</small>`
       : x.tipo === 'foto' ? `Foto · ${esc(x.tipo_foto)}<small>${lugar}${x.fecha !== hoy() ? ' · para el ' + esc(x.fecha) : ''}${x.comentario ? ' · ' + esc(x.comentario) : ''}</small>`
