@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Canje Tambo · AJE · Avance</title>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --accent:#3b47e0; --accent-soft:#eceefd; --lime:#7db843; --tb:#57257e; --tby:#ffd400; --aje:#2c9a45;
+  --bg:#f3f4fb; --card:#fff; --ink:#0b1f4d; --ink2:#4a5275; --muted:#7d84a3; --line:#e1e4f3; --grid:#eceef8;
+  --ok:#1d7a46; --ok-soft:#e6f4ec; --warn:#9a5800; --warn-soft:#fdf1df; --err:#b42318; --err-soft:#fdecea;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+header{background:var(--accent);color:#fff;padding-block:calc(18px + env(safe-area-inset-top,0px)) 22px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;right:-60px;top:-90px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+header::after{content:"";position:absolute;left:46%;bottom:-30px;width:56px;height:56px;border-radius:50%;background:var(--tby)}
+.hwrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;justify-content:space-between;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand>img{height:40px;display:block}
+.brand .sep{width:1px;height:42px;background:rgba(255,255,255,.4)}
+.ajebox{background:#fff;border-radius:12px;padding:4px 8px;display:inline-flex;align-items:center;flex:none}.ajebox img{height:36px;width:auto;display:block}
+.tbbox{background:var(--tb);color:var(--tby);border-radius:12px;padding:7px 12px;font:800 22px/1.15 system-ui,sans-serif;letter-spacing:-.03em;flex:none}
+.kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:600}
+.brand b{font:700 22px/1.15 system-ui,sans-serif;display:block;letter-spacing:-.01em}
+.badge-int{display:inline-block;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:#0b1f4d;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:middle}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:99px;color:#fff}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;padding:9px 14px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px 10px;border-bottom:1px solid var(--line)}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;padding:7px 12px;border-radius:7px;color:var(--ink2);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+select,input[type=date],input[type=text],input[type=password],input[type=number],input[type=tel],input[type=url]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.sp{flex:1}
+#fTienda,#fProm{max-width:230px}
+.tbtn{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fnote{color:var(--muted);font-size:12.5px;margin-top:6px}
+main{padding-block:14px 40px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:24px!important}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.kpi .l{color:var(--ink2);font-size:13px}
+.kpi .v{font:700 30px/1.15 system-ui,sans-serif;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:500}
+.kpi .s{color:var(--muted);font-size:12.5px;margin-top:4px}
+.kpi.alert{border-color:var(--warn);background:var(--warn-soft)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;min-width:0}
+.card h2{font:700 16px/1.3 system-ui,sans-serif;margin:0 0 2px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.chart{position:relative;height:270px}
+.tw{overflow-x:auto}
+.scroll{max-height:480px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--ink2);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card);position:sticky;top:0}
+td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:middle;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:1px solid var(--line)}
+td small{display:block;color:var(--muted);font-size:12px}
+tr.hoy td{background:#f7f8ff}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.err{background:var(--err-soft);color:var(--err)} .chip.mut{background:var(--grid);color:var(--ink2)}
+.low{color:var(--err);font-weight:700}
+a.lk{color:var(--accent);text-decoration:none;font-weight:600}
+.vbtn{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:4px}
+.vbtn.ok{border-color:var(--ok);color:var(--ok)} .vbtn.err{border-color:var(--err);color:var(--err)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gal a,.gal button{display:block;text-decoration:none;color:var(--ink2);font:inherit;font-size:12px;text-align:left;border:0;background:none;padding:0;cursor:pointer}
+.gal img,.gal .ph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--grid);display:block;margin-bottom:4px}
+.gal .ph{display:grid;place-items:center;font-size:28px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.fday{margin-bottom:18px}
+.fday>h3{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;font:700 17px/1.3 system-ui,sans-serif;margin:0 0 10px}
+.fday>h3 small{font-weight:500;color:var(--muted);font-size:13px}
+.fstore{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.fstore h4{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 10px;font-size:14.5px}
+.fstore h4 small{font-weight:500;color:var(--muted)}
+.ico{font-size:13px}
+/* formularios */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.fgrid label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.fgrid input,.fgrid select{width:100%}
+.ok-box{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;margin-top:10px}
+.err-box{background:var(--err-soft);color:var(--err);border-radius:10px;padding:10px 12px;margin-top:10px}
+/* visor */
+.lb{position:fixed;inset:0;background:rgba(11,31,77,.88);z-index:20;display:grid;place-items:center;padding:20px}
+.lbin{max-width:min(1000px,96vw);width:100%;color:#fff}
+.lbin img{width:100%;max-height:74vh;object-fit:contain;display:block;border-radius:10px;background:#000}
+.lbbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.lbbar .sp{flex:1}
+.lbbar a,.lbbar button{color:#fff;border:1px solid rgba(255,255,255,.4);background:none;border-radius:10px;padding:7px 12px;font:inherit;text-decoration:none;cursor:pointer}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;background:var(--accent);padding:24px 16px}
+.lbox{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:24px;box-shadow:0 10px 40px rgba(11,31,77,.2)}
+.lbox h1{margin:12px 0 4px;font-size:22px}
+.lbox p{margin:0 0 14px;color:var(--ink2)}
+.lbox label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 6px;color:var(--ink2)}
+.lbox input{width:100%;font-size:16px;padding:11px}
+.lbox button{width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:13px;margin-top:16px;cursor:pointer}
+.lerr{background:var(--err-soft);color:var(--err);padding:9px 12px;border-radius:10px;margin-top:12px}
+.lhint{color:var(--muted);font-size:12.5px;margin-top:10px}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+@media print{.filters,.tabs,.hbtn,.vbtn,.noprint,#bCsv,#bPrint,#vFotos,#vProg{display:none!important}#vAvance{display:block!important}body{background:#fff}.card,.kpi{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<section class="login" id="vLogin" hidden>
+  <form class="lbox" id="fLogin">
+    <div style="display:flex;align-items:center;gap:10px"><img src="img/free-azul.png" alt="Free" style="height:32px"><span class="ajebox" style="border:1px solid var(--line)"><img src="img/aje.png" alt="AJE" style="height:30px"></span><span class="tbbox" style="font-size:18px">tambo+</span></div>
+    <h1 id="lTit">Canje Tambo · AJE</h1>
+    <p id="lSub">Avance de la campaña en vivo</p>
+    <label for="lU">Usuario</label><input id="lU" type="text" autocomplete="username" autocapitalize="none">
+    <label for="lC">Contraseña</label><input id="lC" type="password" autocomplete="current-password">
+    <div class="lerr" id="lErr" hidden></div>
+    <button id="lBtn" type="submit">Ingresar</button>
+    <div class="lhint" id="lHint" hidden></div>
+  </form>
+</section>
+
+<div id="vDash" hidden>
+<header class="gut">
+  <div class="wrap hwrap">
+    <div class="brand"><img src="img/free-blanco.png" alt="Free"><span class="sep"></span><span class="ajebox"><img src="img/aje.png" alt="AJE"></span><span class="tbbox" aria-label="Tambo">tambo+</span>
+      <div><span class="kick">Free × AJE</span><b>Canje Tambo<span class="badge-int" id="bInt" hidden>Interno Free</span></b></div></div>
+    <div class="hright"><span class="pill"><i></i><span id="hUpd">Cargando…</span></span><button class="hbtn" id="bRef">Actualizar</button><button class="hbtn" id="bOut">Salir</button></div>
+  </div>
+</header>
+<div class="filters gut">
+  <div class="wrap">
+    <div class="tabs" id="fTab"><button data-t="Avance" class="on">Avance</button><button data-t="Fotos">Fotos</button><button data-t="Prog" id="tabProg" hidden>Programación</button></div>
+    <div class="frow" id="fRow">
+      <div class="seg" id="fPer"><button data-p="hoy">Hoy</button><button data-p="ayer">Ayer</button><button data-p="7d">7 días</button><button data-p="camp" class="on">Campaña</button><button data-p="rango">Rango</button></div>
+      <span id="fRango" hidden><input type="date" id="fDe" aria-label="Desde"> – <input type="date" id="fA" aria-label="Hasta"></span>
+      <select id="fTienda" aria-label="Tienda"><option value="">Todas las tiendas</option></select>
+      <select id="fProm" aria-label="Promotora"><option value="">Todas las promotoras</option></select>
+      <span class="sp"></span>
+      <button class="tbtn" id="bCsv">Descargar Excel (CSV)</button><button class="tbtn" id="bPrint">Imprimir / PDF</button>
+    </div>
+    <div class="fnote" id="fNote"></div>
+  </div>
+</div>
+<main class="gut"><div class="wrap">
+
+  <!-- AVANCE -->
+  <div id="vAvance">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Canjes por día</h2><div class="sub">Canjes contra la meta diaria de las tiendas programadas</div><div class="chart"><canvas id="chDia"></canvas></div></div>
+      <div class="card"><h2>Merch entregado por tipo</h2><div class="sub" id="mSub">Unidades en el periodo</div><div class="chart"><canvas id="chMerch"></canvas></div></div>
+    </div>
+    <div class="card"><h2>Unidades vendidas por marca</h2><div class="sub" id="marSub">Bebidas AJE en los canjes del periodo</div><div class="chart" style="height:300px"><canvas id="chMarca"></canvas></div></div>
+    <div class="card" id="cEquipo" hidden><h2>Equipo en campo · hoy</h2><div class="sub" id="eqSub"></div><div class="tw"><table id="tEquipo"></table></div></div>
+    <div class="card"><h2>Ranking por tienda</h2><div class="sub">Meta = suma de la meta diaria de cada día programado · 📷 = ya tiene fotos de hoy</div><div class="tw"><table id="tTienda"></table></div></div>
+    <div class="card"><h2>Stock de merch por tienda y día</h2><div class="sub">Cargado al abrir − entregado en canjes. El saldo vuelve con el supervisor al cierre.</div><div class="tw scroll"><table id="tStock"></table></div></div>
+    <div class="card"><h2>Fotos por tienda y fecha</h2><div class="sub">Las fotos están en Drive: abre la carpeta para verlas o descargarlas todas.</div><div class="tw scroll"><table id="tFotosRes"></table></div></div>
+    <div class="card"><h2>Detalle de canjes</h2><div class="sub" id="cjSub"></div><div class="tw scroll"><table id="tCanjes"></table></div></div>
+    <div class="card" id="cInv" hidden><h2>Movimientos de merch</h2><div class="sub">Ingresos y ajustes cargados por el supervisor o Free</div><div class="tw scroll"><table id="tInv"></table></div></div>
+    <div class="card" id="cInc"><h2>Incidencias</h2><div class="sub" id="incSub"></div><div class="tw scroll"><table id="tInc"></table></div></div>
+    <div class="card noprint"><h2>Boletas</h2><div class="sub">Las 24 más recientes del periodo</div><div class="gal" id="gal"></div></div>
+  </div>
+
+  <!-- FOTOS -->
+  <div id="vFotos" hidden>
+    <div class="card">
+      <div class="frow">
+        <div><h2>Fotos de las tiendas</h2><div class="sub" id="foSub" style="margin:0">Las sube el supervisor desde el celular</div></div>
+        <span class="sp"></span>
+        <select id="foTipo" aria-label="Tipo de foto"><option value="">Todos los tipos</option></select>
+        <a class="tbtn pri" id="foDrive" target="_blank" rel="noopener">Abrir todas en Drive</a>
+      </div>
+    </div>
+    <div id="foLista"></div>
+  </div>
+
+  <!-- PROGRAMACIÓN (interno) -->
+  <div id="vProg" hidden>
+    <div class="card">
+      <h2 id="pfTit">Agregar a la programación</h2>
+      <div class="sub">Una fila = una tienda en una fecha con su promotora. La meta, el ranking, el stock y las fotos toman esta programación.</div>
+      <form id="fProg" class="fgrid">
+        <div><label for="pFecha">Fecha</label><input type="date" id="pFecha" required></div>
+        <div><label for="pTienda">Tienda</label><select id="pTienda"></select></div>
+        <div><label for="pProm">Promotora</label><select id="pProm"></select></div>
+        <div><label for="pSup">Supervisor</label><input type="text" id="pSup" placeholder="Supervisor"></div>
+        <div><label for="pMeta">Meta de canjes del día</label><input type="number" id="pMeta" min="0" step="1"></div>
+        <div style="display:flex;gap:8px"><button class="tbtn pri" id="pGo" type="submit">Agregar</button><button class="tbtn" id="pCancel" type="button" hidden>Cancelar</button></div>
+      </form>
+      <div id="pMsg"></div>
+    </div>
+    <div class="card"><h2>Programación</h2><div class="sub" id="pSub"></div><div class="tw"><table id="tProg"></table></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h2 id="tfTit">Agregar tienda</h2>
+        <div class="sub">Las tiendas que ya existen se reutilizan: solo elígelas en la programación.</div>
+        <form id="fTiendaN" class="fgrid">
+          <div><label for="tNom">Nombre</label><input type="text" id="tNom" placeholder="Ej. Tambo Benavides" required></div>
+          <div><label for="tDis">Distrito</label><input type="text" id="tDis" placeholder="Ej. Surco" required></div>
+          <div><label for="tDir">Dirección</label><input type="text" id="tDir" placeholder="Av. …"></div>
+          <div><label for="tMapa">Link de mapa (opcional)</label><input type="url" id="tMapa" placeholder="https://maps…"></div>
+          <div style="display:flex;gap:8px"><button class="tbtn pri" id="tGo" type="submit">Guardar tienda</button><button class="tbtn" id="tCancel" type="button" hidden>Cancelar</button></div>
+        </form>
+        <div id="tMsg"></div>
+        <div class="tw scroll" style="margin-top:12px;max-height:340px"><table id="tTiendas"></table></div>
+      </div>
+      <div class="card">
+        <h2>Agregar promotora</h2>
+        <div class="sub">Se crea su usuario y contraseña para la app.</div>
+        <form id="fPromN" class="fgrid">
+          <div style="grid-column:1/-1"><label for="prNom">Nombre y apellidos</label><input type="text" id="prNom" placeholder="Ej. María López Ruiz" required></div>
+          <div><label for="prCel">Celular (opcional)</label><input type="tel" id="prCel" placeholder="9…"></div>
+          <div><button class="tbtn pri" type="submit" id="prGo">Crear acceso</button></div>
+        </form>
+        <div id="prMsg"></div>
+        <div class="tw scroll" style="margin-top:12px;max-height:300px"><table id="tProms"></table></div>
+      </div>
+    </div>
+  </div>
+</div></main>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <div class="lbin">
+    <img id="lbImg" alt="">
+    <div class="lbbar"><span id="lbTxt"></span><span class="sp"></span><button id="lbPrev" aria-label="Anterior">←</button><button id="lbNext" aria-label="Siguiente">→</button><a id="lbDown" target="_blank" rel="noopener">Descargar</a><a id="lbDrive" target="_blank" rel="noopener">Abrir en Drive</a><button id="lbX">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="loading" id="vLoad">Cargando…</div>
+
+<script>
+const C = window.TB, DEMO = !C.API_URL, INTERNO = new URLSearchParams(location.search).has('interno');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('es-PE');
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const hoyL = (d = 0) => new Date(Date.now() - d * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+const fCorta = f => { const [y, m, d] = f.split('-'); return `${d}/${m}`; };
+const fLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const KEY = INTERNO ? 'tb:ci' : 'tb:k';
+let D = null, per = 'camp', tab = 'Avance', charts = {}, editProg = '', editTienda = '';
+
+/* ---------- acceso ---------- */
+async function post(body) { const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return r.json(); }
+function cred() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function verLogin(msg) {
+  $('#vLoad').hidden = true; $('#vDash').hidden = true; $('#vLogin').hidden = false;
+  $('#lTit').textContent = INTERNO ? 'Back Office · Free' : 'Canje Tambo · AJE';
+  $('#lSub').textContent = INTERNO ? 'Entra con tu usuario de Free o de supervisor' : 'Avance de la campaña en vivo';
+  $('#lHint').hidden = !DEMO; $('#lHint').innerHTML = `Demo: usuario <b>${INTERNO ? 'gustavo, tony o supervisor' : 'carolina'}</b> · contraseña <b>${C.DEMO_CLAVE}</b>`;
+  $('#lErr').hidden = !msg; $('#lErr').textContent = msg || '';
+}
+$('#fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const usuario = $('#lU').value.trim(), clave = $('#lC').value.trim();
+  if (!usuario || !clave) return verLogin('Escribe usuario y contraseña.');
+  if (DEMO) {
+    const ok = clave.toLowerCase() === C.DEMO_CLAVE && (INTERNO ? /^(supervisor|gustavo|tony)$/i.test(usuario) : /^carolina$/i.test(usuario));
+    if (!ok) return verLogin('Usuario o contraseña incorrectos.');
+    localStorage.setItem(KEY, JSON.stringify(INTERNO ? { usuario, clave } : 'demo')); return cargar();
+  }
+  $('#lBtn').disabled = true; $('#lBtn').textContent = 'Ingresando…';
+  try {
+    if (INTERNO) {
+      const r = await post({ tipo: 'datos_interno', usuario, clave });
+      if (!r.ok) return verLogin(r.error || 'Usuario o contraseña incorrectos.');
+      localStorage.setItem(KEY, JSON.stringify({ usuario, clave })); D = r; mostrar();
+    } else {
+      const r = await post({ tipo: 'login_cliente', usuario, clave });
+      if (!r.ok) return verLogin(r.error || 'Usuario o contraseña incorrectos.');
+      localStorage.setItem(KEY, JSON.stringify(r.k)); cargar();
+    }
+  } catch (x) { verLogin('No hay conexión. Intenta de nuevo.'); }
+  finally { $('#lBtn').disabled = false; $('#lBtn').textContent = 'Ingresar'; }
+});
+$('#bOut').onclick = () => { localStorage.removeItem(KEY); verLogin(); };
+$('#bRef').onclick = () => cargar();
+
+async function cargar() {
+  let c = cred();
+  const k = new URLSearchParams(location.search).get('k');
+  if (!INTERNO && k) c = k;
+  if (!c) return verLogin();
+  $('#hUpd').textContent = 'Actualizando…';
+  try {
+    if (DEMO) D = D || demo();
+    else if (INTERNO) { D = await post({ tipo: 'datos_interno', usuario: c.usuario, clave: c.clave }); }
+    else { const r = await fetch(C.API_URL + '?action=data&k=' + encodeURIComponent(c)); D = await r.json(); }
+    if (!D.ok) { const r = D; D = null; localStorage.removeItem(KEY); return verLogin(INTERNO || k ? (r.error || 'Vuelve a ingresar.') : ''); }
+    mostrar();
+  } catch (x) { if (D) { $('#hUpd').textContent = 'Sin conexión · datos anteriores'; } else verLogin('No hay conexión. Intenta de nuevo.'); }
+}
+
+/* ---------- ayudas ---------- */
+const tiendaDe = id => (D.tiendas || C.TIENDAS).find(t => t.id === id) || { id, nombre: id, distrito: '', direccion: '' };
+const nomTienda = id => tiendaDe(id).nombre;
+const promNombre = u => { const p = (D.promotoras || []).find(x => norm(x.usuario) === norm(u)); return p ? p.nombre : u; };
+const progDe = (fecha, tienda) => (D.programacion || []).find(r => r.fecha === fecha && r.tienda === tienda);
+const sum = (arr, k) => arr.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+function miniatura(url, sz = 'w400') { const m = String(url).match(/\/d\/([\w-]+)/); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=${sz}` : url; }
+function descarga(url) { const m = String(url).match(/\/d\/([\w-]+)/); return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : url; }
+function grafico(id, cfg) { if (!window.Chart) return; if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+
+/* ---------- filtros ---------- */
+function rango() {
+  const ini = D.fecha_inicio || ((D.programacion || []).map(c => c.fecha).sort()[0] || hoyL());
+  if (per === 'hoy') return [hoyL(), hoyL()];
+  if (per === 'ayer') return [hoyL(1), hoyL(1)];
+  if (per === '7d') return [hoyL(6), hoyL()];
+  if (per === 'rango') return [$('#fDe').value || ini, $('#fA').value || hoyL()];
+  const fin = D.fecha_fin && D.fecha_fin < hoyL() ? D.fecha_fin : hoyL();
+  return [ini, fin];
+}
+$('#fPer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; per = b.dataset.p; [...$('#fPer').children].forEach(x => x.classList.toggle('on', x === b)); $('#fRango').hidden = per !== 'rango'; pintar(); });
+['#fDe', '#fA', '#fTienda', '#fProm', '#foTipo'].forEach(s => $(s).addEventListener('change', pintar));
+$('#fTab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; [...$('#fTab').children].forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+
+function filtrados() {
+  const [de, a] = rango(), ti = $('#fTienda').value, pr = $('#fProm').value, prNom = pr ? promNombre(pr) : '';
+  const enRango = r => r.fecha >= de && r.fecha <= a && (!ti || r.tienda === ti);
+  // Promotora: canjes y asistencia por quien los registró; fotos y stock por la programación de ese día.
+  const dePromo = r => !pr || norm(r.usuario) === norm(pr) || (!r.usuario && r.promotora === prNom);
+  const progOk = r => !pr || (progDe(r.fecha, r.tienda) || {}).promotora === pr;
+  return { de, a, ti, pr,
+    canjes: D.canjes.filter(r => enRango(r) && dePromo(r)),
+    prog: (D.programacion || []).filter(r => enRango(r) && (!pr || norm(r.promotora) === norm(pr))),
+    inc: (D.incidencias || []).filter(r => enRango(r) && progOk(r)),
+    asis: (D.asistencia || []).filter(r => enRango(r) && dePromo(r)),
+    fotos: (D.fotos || []).filter(r => enRango(r) && progOk(r)) };
+}
+
+/* ---------- pintar ---------- */
+function mostrar() {
+  $('#vLoad').hidden = true; $('#vLogin').hidden = true; $('#vDash').hidden = false;
+  $('#bInt').hidden = !INTERNO; $('#cEquipo').hidden = !INTERNO; $('#cInv').hidden = !INTERNO; $('#cInc').hidden = !INTERNO; $('#tabProg').hidden = !INTERNO;
+  document.title = (INTERNO ? 'Interno Free · ' : '') + 'Canje Tambo · AJE';
+  const st = $('#fTienda'), v = st.value, sp = $('#fProm'), vp = sp.value;
+  const usadas = new Set((D.programacion || []).map(r => r.tienda));
+  st.innerHTML = '<option value="">Todas las tiendas</option>' + D.tiendas.filter(t => usadas.has(t.id) || t.activa !== false).map(t => `<option value="${esc(t.id)}">${esc(t.nombre)} · ${esc(t.distrito)}</option>`).join('');
+  st.value = v;
+  sp.innerHTML = '<option value="">Todas las promotoras</option>' + (D.promotoras || []).map(p => `<option value="${esc(p.usuario)}">${esc(p.nombre)}</option>`).join('');
+  sp.value = vp;
+  $('#foTipo').innerHTML = '<option value="">Todos los tipos</option>' + C.TIPOS_FOTO.map(t => `<option>${esc(t)}</option>`).join('');
+  $('#foDrive').href = D.carpeta_fotos || '#'; $('#foDrive').hidden = !D.carpeta_fotos;
+  $('#hUpd').textContent = (DEMO ? 'Demo · ' : 'En vivo · ') + 'act. ' + (D.generado || '').slice(11, 16);
+  pintar();
+}
+function pintar() {
+  if (!D) return;
+  $('#vAvance').hidden = tab !== 'Avance'; $('#vFotos').hidden = tab !== 'Fotos'; $('#vProg').hidden = tab !== 'Prog';
+  $('#fRow').hidden = tab === 'Prog';
+  const F = filtrados();
+  const tiendasRango = new Set(F.prog.map(r => r.tienda));
+  $('#fNote').textContent = tab === 'Prog' ? 'Los cambios se ven al instante en la app de las promotoras cuando actualizan.' :
+    `${F.de === F.a ? fCorta(F.de) : fCorta(F.de) + ' al ' + fCorta(F.a)} · ${F.ti ? nomTienda(F.ti) : tiendasRango.size + ' tiendas'}${F.pr ? ' · ' + promNombre(F.pr) : ''} · meta ${D.meta || C.META_DIARIA} canjes por tienda al día`;
+  if (tab === 'Avance') pintarAvance(F);
+  if (tab === 'Fotos') pintarFotos(F);
+  if (tab === 'Prog') pintarProg();
+}
+
+function pintarAvance(F) {
+  const cj = F.canjes, hoy = hoyL(), porMerch = D.unidades_por_merch || C.UNIDADES_POR_MERCH;
+  const uni = sum(cj, 'total_unidades'), merch = sum(cj, 'merch_cant'), metaTot = sum(F.prog, 'meta');
+  const progHoy = (D.programacion || []).filter(r => r.fecha === hoy && (!F.ti || r.tienda === F.ti) && (!F.pr || r.promotora === F.pr));
+  const activosSet = INTERNO ? new Set((D.asistencia || []).filter(r => r.fecha === hoy && r.marca === 'Entrada').map(r => r.tienda).concat(D.canjes.filter(c => c.fecha === hoy).map(c => c.tienda))) : new Set(D.activos_hoy || []);
+  const activos = progHoy.filter(r => activosSet.has(r.tienda)).length;
+  const porVal = cj.filter(c => (c.validacion || 'Pendiente') === 'Pendiente').length, obs = cj.filter(c => c.validacion === 'Observado').length;
+  const k = [
+    ['Canjes', fmt(cj.length), `de ${fmt(metaTot)} de meta`, pct(cj.length, metaTot)],
+    ['Bebidas AJE vendidas', fmt(uni), cj.length ? `${(uni / cj.length).toFixed(1)} por canje` : '—'],
+    ['Cumplimiento de meta', pct(cj.length, metaTot) + '<small>%</small>', `${new Set(F.prog.map(r => r.tienda)).size} tiendas programadas`, pct(cj.length, metaTot)],
+    ['Tiendas activas hoy', `${activos}<small> /${progHoy.length}</small>`, progHoy.length ? 'Con entrada marcada hoy' : 'Hoy no hay tiendas programadas'],
+    ['Merch entregado', fmt(merch), `toallas · ${porMerch} bebidas = 1`],
+    INTERNO ? ['Por validar', fmt(porVal), obs ? `${obs} observados` : 'Sin observados', null, porVal > 0] : ['Validados por Free', pct(cj.length - porVal, cj.length) + '<small>%</small>', `${fmt(porVal)} en revisión`],
+  ];
+  $('#kpis').innerHTML = k.map(([l, v, s, b, al]) => `<div class="kpi${al ? ' alert' : ''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div>${b !== undefined && b !== null ? `<div class="bar"><i style="width:${Math.min(100, b)}%"></i></div>` : ''}</div>`).join('');
+
+  // por día
+  const dias = []; for (let d = new Date(F.de + 'T12:00:00'); d.toISOString().slice(0, 10) <= F.a; d.setDate(d.getDate() + 1)) dias.push(d.toISOString().slice(0, 10));
+  grafico('chDia', { type: 'bar', data: { labels: dias.map(fCorta), datasets: [
+    { label: 'Canjes', data: dias.map(f => cj.filter(c => c.fecha === f).length), backgroundColor: '#3b47e0', borderRadius: 6, order: 2 },
+    { label: 'Meta', data: dias.map(f => sum(F.prog.filter(r => r.fecha === f), 'meta')), type: 'line', borderColor: '#57257e', backgroundColor: '#57257e', borderDash: [6, 4], pointRadius: dias.length === 1 ? 4 : 0, tension: 0, order: 1 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eceef8' } }, x: { grid: { display: false } } } } });
+
+  // merch: cargado / entregado / saldo de los días del periodo
+  const stF = Object.entries(D.stock || {}).filter(([kk]) => { const [f, t] = kk.split('|'); return f >= F.de && f <= F.a && (!F.ti || t === F.ti) && (!F.pr || (progDe(f, t) || {}).promotora === F.pr); });
+  const ing = stF.reduce((s, [, v]) => s + v[C.MERCH].ingreso, 0);
+  $('#mSub').textContent = `Toallas en el periodo · cargadas ${fmt(ing)}`;
+  grafico('chMerch', { type: 'bar', data: { labels: C.ITEMS.map(i => i.n + ' entregadas').concat(['Cargadas', 'Saldo (vuelve al supervisor)']), datasets: [{ data: [merch, ing, Math.max(0, ing - merch)], backgroundColor: ['#57257e', '#c9cdea', '#ffd400'], borderRadius: 6 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eceef8' } }, y: { grid: { display: false } } } } });
+
+  // marcas
+  const porMarca = C.MARCAS.map(m => ({ m, n: sum(cj, m.k) })).sort((a, b) => b.n - a.n);
+  $('#marSub').textContent = `${fmt(uni)} bebidas AJE en ${fmt(cj.length)} canjes` + (uni ? ` · más vendida: ${porMarca[0].m.n} (${pct(porMarca[0].n, uni)}%)` : '');
+  grafico('chMarca', { type: 'bar', data: { labels: porMarca.map(x => x.m.n), datasets: [{ data: porMarca.map(x => x.n), backgroundColor: porMarca.map(x => x.m.c), borderRadius: 6 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmt(c.raw)} unidades · ${pct(c.raw, uni)}%` } } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eceef8' } }, y: { grid: { display: false } } } } });
+
+  // ranking por tienda
+  const fotosHoy = new Set((D.fotos || []).filter(f => f.fecha === hoy).map(f => f.tienda));
+  const ids = [...new Set(F.prog.map(r => r.tienda).concat(cj.map(c => c.tienda)))];
+  const filas = ids.map(id => {
+    const c = cj.filter(x => x.tienda === id), pr = F.prog.filter(r => r.tienda === id);
+    return { id, n: c.length, meta: sum(pr, 'meta'), dias: pr.length, uni: sum(c, 'total_unidades'), merch: sum(c, 'merch_cant'),
+      proms: [...new Set(pr.map(r => r.promotora_nombre || promNombre(r.promotora)))], nf: F.fotos.filter(f => f.tienda === id).length };
+  }).sort((a, b) => b.n - a.n || pct(b.n, b.meta) - pct(a.n, a.meta));
+  const tot = filas.reduce((t, f) => { ['n', 'meta', 'uni', 'merch', 'nf'].forEach(kk => t[kk] = (t[kk] || 0) + f[kk]); return t; }, {});
+  $('#tTienda').innerHTML = filas.length ? `<thead><tr><th>#</th><th>Tienda</th><th>Promotora</th><th class="n">Días</th><th class="n">Canjes</th><th class="n">Meta</th><th class="n">% meta</th><th class="n">Bebidas AJE</th><th class="n">Toallas</th><th class="n">Fotos</th>${INTERNO ? '' : '<th>Hoy</th>'}</tr></thead><tbody>` +
+    filas.map((f, i) => { const p = pct(f.n, f.meta); return `<tr><td>${i + 1}</td><td>${esc(nomTienda(f.id))}<small>${esc(tiendaDe(f.id).distrito)}</small></td><td>${f.proms.map(esc).join('<br>') || '—'}</td><td class="n">${f.dias}</td><td class="n"><b>${fmt(f.n)}</b></td><td class="n">${fmt(f.meta)}</td><td class="n">${f.meta ? `<span class="chip ${p >= 100 ? 'ok' : p >= 70 ? 'warn' : 'err'}">${p}%</span>` : '—'}</td><td class="n">${fmt(f.uni)}</td><td class="n">${fmt(f.merch)}</td><td class="n">${fotosHoy.has(f.id) ? '<span class="ico" title="Tiene fotos de hoy">📷</span> ' : ''}${fmt(f.nf)}</td>${INTERNO ? '' : `<td>${activosSet.has(f.id) ? '<span class="chip ok">Activa</span>' : (D.programacion || []).some(r => r.fecha === hoy && r.tienda === f.id) ? '<span class="chip warn">Sin entrada</span>' : '<span class="chip mut">—</span>'}</td>`}</tr>`; }).join('') +
+    `</tbody><tfoot><tr><td></td><td>Total</td><td></td><td></td><td class="n">${fmt(tot.n)}</td><td class="n">${fmt(tot.meta)}</td><td class="n">${pct(tot.n, tot.meta)}%</td><td class="n">${fmt(tot.uni)}</td><td class="n">${fmt(tot.merch)}</td><td class="n">${fmt(tot.nf)}</td>${INTERNO ? '' : '<td></td>'}</tr></tfoot>`
+    : '<tbody><tr><td class="empty">No hay tiendas programadas en este periodo.</td></tr></tbody>';
+
+  // stock por tienda y día
+  const stRows = F.prog.map(r => ({ r, s: ((D.stock || {})[r.fecha + '|' + r.tienda] || {})[C.MERCH] || { ingreso: 0, entregado: 0, stock: 0 } }))
+    .sort((a, b) => (b.r.fecha + a.r.tienda).localeCompare(a.r.fecha + b.r.tienda));
+  $('#tStock').innerHTML = stRows.length ? '<thead><tr><th>Fecha</th><th>Tienda</th><th class="n">Toallas cargadas</th><th class="n">Entregadas</th><th class="n">Saldo</th><th>Estado</th></tr></thead><tbody>' +
+    stRows.map(({ r, s }) => `<tr class="${r.fecha === hoy ? 'hoy' : ''}"><td>${fCorta(r.fecha)}</td><td>${esc(nomTienda(r.tienda))}<small>${esc(r.promotora_nombre || '')}</small></td><td class="n">${fmt(s.ingreso)}</td><td class="n">${fmt(s.entregado)}</td><td class="n"><b class="${s.stock < 0 || (s.ingreso && s.stock <= (C.STOCK_BAJO[C.MERCH] || 0) && r.fecha === hoy) ? 'low' : ''}">${fmt(s.stock)}</b></td><td>${!s.ingreso ? (r.fecha > hoy ? '<span class="chip mut">Programada</span>' : '<span class="chip err">Sin ingreso</span>') : s.stock < 0 ? '<span class="chip err">Entregó más de lo cargado</span>' : r.fecha < hoy ? `<span class="chip ok">${s.stock ? 'Devolver ' + fmt(s.stock) : 'Cuadrado'}</span>` : '<span class="chip ok">Abierta</span>'}</td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="empty">Sin tiendas programadas en este periodo.</td></tr></tbody>';
+
+  // fotos por tienda y fecha (con links a Drive; también es lo que va al PDF)
+  const grupos = {}; F.fotos.forEach(f => { const kk = f.fecha + '|' + f.tienda; (grupos[kk] = grupos[kk] || []).push(f); });
+  const gk = Object.keys(grupos).sort().reverse();
+  $('#tFotosRes').innerHTML = gk.length ? '<thead><tr><th>Fecha</th><th>Tienda</th><th class="n">Fotos</th><th>Tipos</th><th>Drive</th></tr></thead><tbody>' +
+    gk.map(kk => { const [f, t] = kk.split('|'), g = grupos[kk]; const tipos = [...new Set(g.map(x => x.tipo_foto))];
+      return `<tr><td>${fCorta(f)}</td><td>${esc(nomTienda(t))}</td><td class="n"><b>${g.length}</b></td><td style="white-space:normal">${tipos.map(esc).join(' · ')}</td><td>${g[0].carpeta ? `<a class="lk" href="${esc(g[0].carpeta)}" target="_blank" rel="noopener">Abrir carpeta</a>` : '—'}${g[0].carpeta_fecha ? ` · <a class="lk" href="${esc(g[0].carpeta_fecha)}" target="_blank" rel="noopener">Todo el ${fCorta(f)}</a>` : ''}</td></tr>`; }).join('') + '</tbody>'
+    : `<tbody><tr><td class="empty">Sin fotos en este periodo.${D.carpeta_fotos ? ` <a class="lk" href="${esc(D.carpeta_fotos)}" target="_blank" rel="noopener">Abrir carpeta en Drive</a>` : ''}</td></tr></tbody>`;
+
+  // equipo en campo (interno)
+  if (INTERNO) {
+    const hi = D.hora_ingreso || '09:00', [hh, mm] = hi.split(':').map(Number), limite = hh * 60 + mm + 10;
+    const aHoy = (D.asistencia || []).filter(r => r.fecha === hoy);
+    $('#eqSub').textContent = progHoy.length ? `${progHoy.length} tiendas programadas hoy · ingreso ${hi} · tarde después de 10 minutos` : 'Hoy no hay tiendas programadas. Agrégalas en la pestaña Programación.';
+    $('#tEquipo').innerHTML = progHoy.length ? '<thead><tr><th>Promotora</th><th>Tienda</th><th>Entrada</th><th>Salida</th><th class="n">Canjes hoy</th><th>Último canje</th><th>Toallas</th><th>Contacto</th></tr></thead><tbody>' +
+      progHoy.map(r => {
+        const mine = x => x.tienda === r.tienda;
+        const ent = aHoy.filter(x => mine(x) && x.marca === 'Entrada').sort((a, b) => a.hora.localeCompare(b.hora))[0], sal = aHoy.filter(x => mine(x) && x.marca === 'Salida').pop();
+        const ch = D.canjes.filter(c => mine(c) && c.fecha === hoy), ult = ch.map(c => c.hora).sort().pop();
+        const min = ent ? Number(ent.hora.split(':')[0]) * 60 + Number(ent.hora.split(':')[1]) : null;
+        const e = (D.equipo || []).find(x => norm(x.usuario) === norm(r.promotora)) || {};
+        const cel = String(e.celular || '').replace(/\D/g, ''), wa = cel ? (cel.length === 9 ? '51' + cel : cel) : '';
+        const s = ((D.stock || {})[hoy + '|' + r.tienda] || {})[C.MERCH] || { ingreso: 0, stock: 0 };
+        return `<tr><td>${esc(r.promotora_nombre || promNombre(r.promotora))}</td><td>${esc(nomTienda(r.tienda))}<small>${esc(tiendaDe(r.tienda).distrito)}</small></td><td>${ent ? `<span class="chip ${min > limite ? 'warn' : 'ok'}">${ent.hora}${min > limite ? ' · tarde' : ''}</span>${ent.foto ? ` <a class="lk" href="${esc(ent.foto)}" target="_blank" rel="noopener">selfie</a>` : ''}` : '<span class="chip err">Sin marcar</span>'}</td><td>${sal ? sal.hora : '—'}</td><td class="n"><b>${ch.length}</b> / ${r.meta}</td><td>${ult || '—'}</td><td>${s.ingreso ? `${fmt(s.stock)} de ${fmt(s.ingreso)}` : '<span class="chip err">Sin ingreso</span>'}</td><td>${cel ? `<a class="lk" href="tel:${cel}">Llamar</a> · <a class="lk" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : '<small>Sin celular</small>'}</td></tr>`;
+      }).join('') + '</tbody>' : '';
+  }
+
+  // detalle de canjes
+  const est = c => { const v = c.validacion || 'Pendiente'; return v === 'Válido' ? '<span class="chip ok">Válido</span>' : v === 'Observado' ? '<span class="chip err">Observado</span>' : `<span class="chip warn">${INTERNO ? 'Pendiente' : 'En revisión por Free'}</span>`; };
+  const ord = cj.slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  const marcasTxt = c => C.MARCAS.filter(m => Number(c[m.k])).map(m => `${c[m.k]} ${m.n}`).join(' · ');
+  $('#cjSub').textContent = `${fmt(cj.length)} canjes · los más recientes primero`;
+  $('#tCanjes').innerHTML = ord.length ? `<thead><tr><th>Fecha</th><th>Tienda</th><th>Promotora</th><th class="n">Bebidas</th><th>Marcas</th><th class="n">Toallas</th><th>Boleta</th><th>Estado</th>${INTERNO ? '<th>Validar</th>' : ''}</tr></thead><tbody>` +
+    ord.slice(0, 500).map(c => `<tr><td>${fCorta(c.fecha)} ${esc(c.hora)}</td><td>${esc(nomTienda(c.tienda))}</td><td>${esc(c.promotora)}${INTERNO && c.fuera_programacion ? '<small style="color:var(--warn)">Fuera de programación</small>' : ''}${INTERNO && c.nota ? `<small>${esc(c.nota)}</small>` : ''}</td><td class="n"><b>${fmt(c.total_unidades)}</b></td><td style="white-space:normal;min-width:200px"><small style="color:var(--ink2)">${esc(marcasTxt(c))}</small></td><td class="n">${fmt(c.merch_cant)}</td><td>${c.foto_boleta ? `<a class="lk" href="${esc(c.foto_boleta)}" target="_blank" rel="noopener">Ver</a>` : '—'}</td><td>${est(c)}${INTERNO && c.nota_validacion ? `<small>${esc(c.nota_validacion)}</small>` : ''}</td>${INTERNO ? `<td><button class="vbtn ok" data-v="Válido" data-id="${esc(c.id)}">Válido</button><button class="vbtn err" data-v="Observado" data-id="${esc(c.id)}">Observar</button></td>` : ''}</tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="empty">Sin canjes en este periodo.</td></tr></tbody>';
+
+  if (INTERNO) {
+    const inv = (D.merch || []).filter(r => r.fecha >= F.de && r.fecha <= F.a && (!F.ti || r.tienda === F.ti)).slice().reverse();
+    $('#tInv').innerHTML = inv.length ? '<thead><tr><th>Fecha</th><th>Tienda</th><th>Movimiento</th><th>Merch</th><th class="n">Cantidad</th><th>Registró</th><th>Nota</th></tr></thead><tbody>' +
+      inv.map(r => `<tr><td>${fCorta(r.fecha)} ${esc(r.hora)}</td><td>${esc(nomTienda(r.tienda))}</td><td>${r.movimiento === 'Ajuste' ? '<span class="chip warn">Ajuste</span>' : '<span class="chip ok">Ingreso</span>'}</td><td>${esc((C.ITEMS.find(i => i.k === r.item) || { n: r.item }).n)}</td><td class="n"><b>${fmt(r.cantidad)}</b></td><td>${esc(r.registrado_por)}</td><td>${esc(r.nota)}</td></tr>`).join('') + '</tbody>'
+      : '<tbody><tr><td class="empty">Todavía no se han cargado toallas en este periodo. Las carga el supervisor desde la app (botón "Cargar toallas").</td></tr></tbody>';
+    const inc = F.inc.slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+    $('#incSub').textContent = `${inc.length} en el periodo`;
+    $('#tInc').innerHTML = inc.length ? '<thead><tr><th>Fecha</th><th>Tienda</th><th>Tipo</th><th>Detalle</th><th>Foto</th><th>Promotora</th></tr></thead><tbody>' +
+      inc.map(r => `<tr><td>${fCorta(r.fecha)} ${esc(r.hora)}</td><td>${esc(nomTienda(r.tienda))}</td><td>${esc(r.tipo_incidencia)}</td><td style="white-space:normal;min-width:220px">${esc(r.detalle)}</td><td>${r.foto ? `<a class="lk" href="${esc(r.foto)}" target="_blank" rel="noopener">Ver</a>` : '—'}</td><td>${esc(r.promotora)}</td></tr>`).join('') + '</tbody>'
+      : '<tbody><tr><td class="empty">Sin incidencias en este periodo.</td></tr></tbody>';
+  }
+
+  const conFoto = ord.filter(c => c.foto_boleta).slice(0, 24);
+  $('#gal').innerHTML = conFoto.length ? conFoto.map(c => `<a href="${esc(c.foto_boleta)}" target="_blank" rel="noopener"><img loading="lazy" alt="Boleta" src="${esc(miniatura(c.foto_boleta, 'w320'))}">${fCorta(c.fecha)} ${esc(c.hora)} · ${esc(nomTienda(c.tienda))} · ${c.total_unidades} beb.</a>`).join('')
+    : '<p class="empty">Sin boletas en este periodo.</p>';
+}
+
+/* ---------- fotos ---------- */
+let visor = [], visorI = 0;
+function pintarFotos(F) {
+  const tipo = $('#foTipo').value, fs = F.fotos.filter(f => !tipo || f.tipo_foto === tipo).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  visor = fs;
+  $('#foSub').textContent = `${fmt(fs.length)} fotos en el periodo · toca una para verla en grande y descargarla`;
+  const dias = [...new Set(fs.map(f => f.fecha))];
+  $('#foLista').innerHTML = dias.length ? dias.map(d => {
+    const delDia = fs.filter(f => f.fecha === d), tiendasD = [...new Set(delDia.map(f => f.tienda))];
+    return `<div class="card fday"><h3><span>${esc(fLarga(d).replace(/^./, x => x.toUpperCase()))}</span><small>${delDia.length} fotos · ${tiendasD.length} tiendas</small>${delDia[0].carpeta_fecha ? `<a class="lk" style="font-size:13.5px" href="${esc(delDia[0].carpeta_fecha)}" target="_blank" rel="noopener">Descargar todas del ${fCorta(d)} (Drive)</a>` : ''}</h3>` +
+      tiendasD.map(t => { const g = delDia.filter(f => f.tienda === t), p = progDe(d, t);
+        return `<div class="fstore"><h4>${esc(nomTienda(t))}<small>${esc(tiendaDe(t).distrito)}${p ? ' · ' + esc(p.promotora_nombre || '') : ''} · ${g.length} fotos</small>${g[0].carpeta ? `<a class="lk" style="font-weight:600;font-size:13px" href="${esc(g[0].carpeta)}" target="_blank" rel="noopener">Descargar todas de la tienda (Drive)</a>` : ''}</h4><div class="gal">` +
+          g.map(f => `<button type="button" data-f="${visor.indexOf(f)}">${f.archivo ? `<img loading="lazy" alt="${esc(f.tipo_foto)}" src="${esc(miniatura(f.archivo))}">` : '<span class="ph">📷</span>'}<b>${esc(f.tipo_foto)}</b><br>${esc(f.hora)} · ${esc(f.supervisor)}${f.comentario ? `<br><span style="color:var(--muted)">${esc(f.comentario)}</span>` : ''}</button>`).join('') + '</div></div>';
+      }).join('') + '</div>';
+  }).join('') : `<div class="card"><p class="empty">Sin fotos en este periodo. El supervisor las sube desde la app con el botón «Subir fotos de la tienda».</p></div>`;
+}
+$('#foLista').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return; abrirVisor(Number(b.dataset.f)); });
+function abrirVisor(i) {
+  visorI = (i + visor.length) % visor.length; const f = visor[visorI]; if (!f) return;
+  $('#lbImg').src = f.archivo ? miniatura(f.archivo, 'w1600') : ''; $('#lbImg').alt = f.tipo_foto;
+  $('#lbTxt').innerHTML = `<b>${esc(nomTienda(f.tienda))}</b> · ${fCorta(f.fecha)} ${esc(f.hora)} · ${esc(f.tipo_foto)} · ${esc(f.supervisor)}${f.comentario ? ' · ' + esc(f.comentario) : ''}`;
+  $('#lbDown').href = descarga(f.archivo); $('#lbDrive').href = f.archivo; $('#lbDown').hidden = $('#lbDrive').hidden = !f.archivo;
+  $('#lb').hidden = false;
+}
+$('#lbX').onclick = () => $('#lb').hidden = true;
+$('#lb').addEventListener('click', e => { if (e.target.id === 'lb') $('#lb').hidden = true; });
+$('#lbPrev').onclick = () => abrirVisor(visorI - 1);
+$('#lbNext').onclick = () => abrirVisor(visorI + 1);
+addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'Escape') $('#lb').hidden = true; if (e.key === 'ArrowLeft') abrirVisor(visorI - 1); if (e.key === 'ArrowRight') abrirVisor(visorI + 1); });
+
+/* ---------- programación (interno) ---------- */
+function msg(id, t, ok) { $(id).innerHTML = t ? `<div class="${ok ? 'ok-box' : 'err-box'}">${t}</div>` : ''; }
+async function enviar(body) {
+  if (DEMO) return demoEnviar(body);
+  const c = cred(); return post(Object.assign({ usuario: c.usuario, clave: c.clave }, body));
+}
+function pintarProg() {
+  const hoy = hoyL();
+  const vT = $('#pTienda').value, vP = $('#pProm').value;
+  $('#pTienda').innerHTML = D.tiendas.filter(t => t.activa !== false).map(t => `<option value="${esc(t.id)}">${esc(t.nombre)} · ${esc(t.distrito)}</option>`).join('');
+  $('#pProm').innerHTML = (D.promotoras || []).map(p => `<option value="${esc(p.usuario)}">${esc(p.nombre)}</option>`).join('');
+  if (vT) $('#pTienda').value = vT; if (vP) $('#pProm').value = vP;
+  if (!$('#pFecha').value) $('#pFecha').value = hoy;
+  $('#pMeta').placeholder = D.meta || C.META_DIARIA;
+  const pr = (D.programacion || []).slice().sort((a, b) => (a.fecha + nomTienda(a.tienda)).localeCompare(b.fecha + nomTienda(b.tienda)));
+  const fechas = [...new Set(pr.map(r => r.fecha))];
+  $('#pSub').textContent = `${pr.length} filas · ${fechas.length} fechas · ${pr.filter(r => r.fecha >= hoy).length} desde hoy`;
+  $('#tProg').innerHTML = pr.length ? '<thead><tr><th>Fecha</th><th>Tienda</th><th>Promotora</th><th>Supervisor</th><th class="n">Meta</th><th class="n">Canjes</th><th></th></tr></thead><tbody>' +
+    pr.map(r => { const n = D.canjes.filter(c => c.fecha === r.fecha && c.tienda === r.tienda).length;
+      return `<tr class="${r.fecha === hoy ? 'hoy' : ''}"><td>${fCorta(r.fecha)}<small style="text-transform:capitalize">${esc(fLarga(r.fecha).split(',')[0])}${r.fecha === hoy ? ' · hoy' : ''}</small></td><td>${esc(nomTienda(r.tienda))}<small>${esc(tiendaDe(r.tienda).distrito)}</small></td><td>${esc(r.promotora_nombre || promNombre(r.promotora))}</td><td>${esc(r.supervisor)}</td><td class="n">${fmt(r.meta)}</td><td class="n">${fmt(n)}</td><td><button class="vbtn" data-e="${esc(r.id)}">Cambiar</button><button class="vbtn err" data-x="${esc(r.id)}">Quitar</button></td></tr>`; }).join('') + '</tbody>'
+    : '<tbody><tr><td class="empty">Todavía no hay programación.</td></tr></tbody>';
+  const usos = id => (D.programacion || []).filter(r => r.tienda === id).length;
+  $('#tTiendas').innerHTML = '<thead><tr><th>Tienda</th><th>Dirección</th><th class="n">Días</th><th></th></tr></thead><tbody>' +
+    D.tiendas.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)).map(t => `<tr><td>${esc(t.nombre)}<small>${esc(t.distrito)}${t.activa === false ? ' · inactiva' : ''}</small></td><td style="white-space:normal">${esc(t.direccion)}${t.mapa ? ` <a class="lk" href="${esc(t.mapa)}" target="_blank" rel="noopener">mapa</a>` : ''}</td><td class="n">${usos(t.id)}</td><td><button class="vbtn" data-te="${esc(t.id)}">Editar</button></td></tr>`).join('') + '</tbody>';
+  $('#tProms').innerHTML = '<thead><tr><th>Promotora</th><th>Usuario</th><th class="n">Días</th></tr></thead><tbody>' +
+    (D.promotoras || []).map(p => `<tr><td>${esc(p.nombre)}</td><td><code>${esc(p.usuario)}</code></td><td class="n">${(D.programacion || []).filter(r => norm(r.promotora) === norm(p.usuario)).length}</td></tr>`).join('') + '</tbody>';
+}
+function resetProg() { editProg = ''; $('#pfTit').textContent = 'Agregar a la programación'; $('#pGo').textContent = 'Agregar'; $('#pCancel').hidden = true; $('#pMeta').value = ''; }
+$('#pCancel').onclick = () => { resetProg(); msg('#pMsg'); };
+$('#fProg').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#pMsg');
+  const fila = { id: editProg, fecha: $('#pFecha').value, tienda: $('#pTienda').value, promotora: $('#pProm').value, supervisor: $('#pSup').value.trim(), meta: $('#pMeta').value };
+  if (!fila.fecha || !fila.tienda || !fila.promotora) return msg('#pMsg', 'Completa fecha, tienda y promotora.');
+  $('#pGo').disabled = true;
+  try {
+    const r = await enviar({ tipo: 'prog_guardar', fila });
+    if (!r.ok) return msg('#pMsg', esc(r.error));
+    D.programacion = r.programacion; msg('#pMsg', `${editProg ? 'Cambio guardado' : 'Agregado'}: ${esc(nomTienda(fila.tienda))} el ${fCorta(fila.fecha)} con ${esc(promNombre(fila.promotora))}.`, true);
+    resetProg(); pintarProg();
+  } catch (x) { msg('#pMsg', 'No hay conexión. Intenta de nuevo.'); } finally { $('#pGo').disabled = false; }
+});
+$('#tProg').addEventListener('click', async e => {
+  const be = e.target.closest('[data-e]'), bx = e.target.closest('[data-x]');
+  if (be) {
+    const r = D.programacion.find(x => x.id === be.dataset.e); if (!r) return;
+    editProg = r.id; $('#pFecha').value = r.fecha; $('#pTienda').value = r.tienda; $('#pProm').value = r.promotora; $('#pSup').value = r.supervisor || ''; $('#pMeta').value = r.meta;
+    $('#pfTit').textContent = `Cambiar ${nomTienda(r.tienda)} del ${fCorta(r.fecha)}`; $('#pGo').textContent = 'Guardar cambio'; $('#pCancel').hidden = false; msg('#pMsg');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (bx) {
+    const r = D.programacion.find(x => x.id === bx.dataset.x); if (!r) return;
+    const n = D.canjes.filter(c => c.fecha === r.fecha && c.tienda === r.tienda).length;
+    if (!confirm(`¿Quitar ${nomTienda(r.tienda)} del ${fCorta(r.fecha)}?${n ? `\nOjo: ese día ya tiene ${n} canjes; seguirán en el detalle pero sin meta.` : ''}`)) return;
+    bx.disabled = true;
+    try { const res = await enviar({ tipo: 'prog_borrar', id: r.id }); if (!res.ok) return alert(res.error); D.programacion = res.programacion; pintarProg(); }
+    catch (x) { alert('No hay conexión. Intenta de nuevo.'); } finally { bx.disabled = false; }
+  }
+});
+function resetTienda() { editTienda = ''; $('#fTiendaN').reset(); $('#tfTit').textContent = 'Agregar tienda'; $('#tCancel').hidden = true; }
+$('#tCancel').onclick = () => { resetTienda(); msg('#tMsg'); };
+$('#tTiendas').addEventListener('click', e => {
+  const b = e.target.closest('[data-te]'); if (!b) return; const t = tiendaDe(b.dataset.te);
+  editTienda = t.id; $('#tNom').value = t.nombre; $('#tDis').value = t.distrito; $('#tDir').value = t.direccion || ''; $('#tMapa').value = t.mapa || '';
+  $('#tfTit').textContent = 'Editar ' + t.nombre; $('#tCancel').hidden = false; msg('#tMsg'); $('#tNom').focus();
+});
+$('#fTiendaN').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#tMsg');
+  const fila = { id: editTienda, nombre: $('#tNom').value.trim(), distrito: $('#tDis').value.trim(), direccion: $('#tDir').value.trim(), mapa: $('#tMapa').value.trim() };
+  $('#tGo').disabled = true;
+  try {
+    const r = await enviar({ tipo: 'tienda_guardar', fila });
+    if (!r.ok) return msg('#tMsg', esc(r.error));
+    D.tiendas = r.tiendas; msg('#tMsg', `${esc(fila.nombre)} guardada. Ya puedes elegirla en la programación.`, true);
+    resetTienda(); mostrar(); $('#pTienda').value = r.id;
+  } catch (x) { msg('#tMsg', 'No hay conexión. Intenta de nuevo.'); } finally { $('#tGo').disabled = false; }
+});
+$('#fPromN').addEventListener('submit', async e => {
+  e.preventDefault(); msg('#prMsg');
+  $('#prGo').disabled = true;
+  try {
+    const r = await enviar({ tipo: 'promotora_guardar', nombre: $('#prNom').value.trim(), celular: $('#prCel').value.trim() });
+    if (!r.ok) return msg('#prMsg', esc(r.error));
+    D.promotoras = r.promotoras;
+    msg('#prMsg', `Acceso creado. Envíale esto a la promotora:<br><b>${esc(location.origin + location.pathname.replace(/dashboard\.html$/, ''))}app.html</b><br>Usuario: <b>${esc(r.usuario)}</b> · Contraseña: <b>${esc(r.clave)}</b><br><small>También queda en la hoja Equipo.</small>`, true);
+    $('#fPromN').reset(); mostrar(); $('#pProm').value = r.usuario;
+  } catch (x) { msg('#prMsg', 'No hay conexión. Intenta de nuevo.'); } finally { $('#prGo').disabled = false; }
+});
+
+/* ---------- validar (interno) ---------- */
+$('#tCanjes').addEventListener('click', async e => {
+  const b = e.target.closest('.vbtn'); if (!b) return;
+  const estado = b.dataset.v, id = b.dataset.id;
+  let nota = '';
+  if (estado === 'Observado') { nota = prompt('¿Por qué se observa este canje? (ej. boleta ilegible, no coincide la cantidad)'); if (!nota) return; }
+  const c = D.canjes.find(x => x.id === id);
+  if (DEMO) { c.validacion = estado; c.nota_validacion = nota; return pintar(); }
+  b.disabled = true;
+  try {
+    const r = await enviar({ tipo: 'validar', id, estado, nota });
+    if (!r.ok) { alert(r.error); return; }
+    c.validacion = estado; c.nota_validacion = nota; pintar();
+  } catch (x) { alert('No hay conexión. Intenta de nuevo.'); } finally { b.disabled = false; }
+});
+
+/* ---------- exportar ---------- */
+$('#bPrint').onclick = () => { if (tab !== 'Avance') $('#fTab').querySelector('[data-t=Avance]').click(); setTimeout(() => print(), 300); };
+$('#bCsv').onclick = () => {
+  const F = filtrados();
+  const cols = ['fecha', 'hora', 'tienda', 'distrito', 'promotora'].concat(C.MARCAS.map(m => m.k)).concat(['total_unidades', 'merch_tipo', 'merch_cant', 'validacion', 'foto_boleta'])
+    .concat(INTERNO ? ['nota', 'fuera_programacion', 'validado_por', 'nota_validacion', 'lat', 'lng'] : []);
+  const cab = cols.map(k => (C.MARCAS.find(m => m.k === k) || {}).n || k);
+  const q = v => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = F.canjes.map(c => cols.map(k => q(k === 'tienda' ? nomTienda(c.tienda) : k === 'distrito' ? tiendaDe(c.tienda).distrito : c[k])).join(';'));
+  const blob = new Blob(['\ufeff' + cab.join(';') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `canjes-tambo-aje_${F.de}_${F.a}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---------- datos de demo ---------- */
+function demo() {
+  let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  // La programación del brief (17 y 18/12) se corre para que el 18/12 caiga hoy.
+  const desf = Math.round((new Date(hoyL() + 'T12:00:00') - new Date('2026-12-18T12:00:00')) / 864e5);
+  const mover = f => new Date(new Date(f + 'T12:00:00').getTime() + desf * 864e5).toISOString().slice(0, 10);
+  const promotoras = C.PROMOTORAS.slice(), pn = u => (promotoras.find(p => p.usuario === u) || {}).nombre || u;
+  const programacion = C.PROGRAMACION.map(([f, t, p]) => ({ id: mover(f) + '_' + t, fecha: mover(f), tienda: t, promotora: p, promotora_nombre: pn(p), supervisor: 'Supervisor', meta: C.META_DIARIA }));
+  programacion.push(...['camacho', 'derby', 'aviacion'].map((t, i) => ({ id: hoyL(-2) + '_' + t, fecha: hoyL(-2), tienda: t, promotora: promotoras[i].usuario, promotora_nombre: promotoras[i].nombre, supervisor: 'Supervisor', meta: 12 })));
+  const canjes = [], asistencia = [], merch = [], fotos = [], incidencias = [], stock = {};
+  const peso = [3, 6, 2, 3, 4, 3, 2, 2]; const totPeso = peso.reduce((a, b) => a + b, 0);
+  const marcaAz = () => { let r = rnd() * totPeso; for (let i = 0; i < peso.length; i++) { r -= peso[i]; if (r <= 0) return C.MARCAS[i].k; } return C.MARCAS[0].k; };
+  programacion.filter(r => r.fecha <= hoyL()).forEach((r, ir) => {
+    const esHoy = r.fecha === hoyL(), ing = 40;
+    if (!(esHoy && ir % 5 === 4)) merch.push({ fecha: r.fecha, hora: '08:40', tienda: r.tienda, item: 'toalla', cantidad: ing, movimiento: 'Ingreso', registrado_por: 'Supervisor', nota: '' });
+    asistencia.push({ fecha: r.fecha, hora: rnd() < .2 ? '09:' + (15 + Math.floor(rnd() * 30)) : '08:' + (45 + Math.floor(rnd() * 14)), tienda: r.tienda, marca: 'Entrada', promotora: r.promotora_nombre, usuario: r.promotora, foto: '' });
+    const n = esHoy ? Math.floor(rnd() * 8) : 6 + Math.floor(rnd() * 9);
+    for (let i = 0; i < n; i++) {
+      const total = rnd() < .65 ? 3 : rnd() < .8 ? 6 : 4 + Math.floor(rnd() * 6);
+      const c = { id: r.id + '_' + i, fecha: r.fecha, hora: `${String(10 + Math.floor(i * 9 / Math.max(n, 1))).padStart(2, '0')}:${String(Math.floor(rnd() * 60)).padStart(2, '0')}`, tienda: r.tienda, tienda_nombre: '', promotora: r.promotora_nombre, usuario: r.promotora,
+        total_unidades: total, merch_tipo: 'Toalla', merch_cant: C.merch(total), foto_boleta: '', validacion: esHoy ? 'Pendiente' : rnd() < .94 ? 'Válido' : 'Observado' };
+      C.MARCAS.forEach(m => c[m.k] = 0); for (let u = 0; u < total; u++) c[marcaAz()]++;
+      if (c.validacion === 'Observado') c.nota_validacion = 'Boleta ilegible';
+      canjes.push(c);
+    }
+    const nf = esHoy && ir % 2 ? 0 : 2 + Math.floor(rnd() * 4);
+    for (let i = 0; i < nf; i++) fotos.push({ id: r.id + '_f' + i, fecha: r.fecha, hora: '1' + (1 + i) + ':2' + i, tienda: r.tienda, supervisor: 'Supervisor', tipo_foto: C.TIPOS_FOTO[i % 4], comentario: i === 0 ? 'Exhibición en la entrada' : '', archivo: '', carpeta: '', carpeta_fecha: '' });
+    if (rnd() < .1) incidencias.push({ fecha: r.fecha, hora: '15:20', tienda: r.tienda, tipo_incidencia: 'Tienda con poco movimiento', detalle: 'Poco movimiento después del almuerzo', promotora: r.promotora_nombre });
+  });
+  programacion.forEach(r => {
+    const ing = merch.filter(m => m.fecha === r.fecha && m.tienda === r.tienda).reduce((a, m) => a + m.cantidad, 0);
+    const ent = canjes.filter(c => c.fecha === r.fecha && c.tienda === r.tienda).reduce((a, c) => a + c.merch_cant, 0);
+    stock[r.fecha + '|' + r.tienda] = { toalla: { ingreso: ing, entregado: ent, stock: ing - ent } };
+  });
+  return { ok: true, generado: new Date().toLocaleString('sv', { timeZone: 'America/Lima' }), tiendas: C.TIENDAS.map(t => Object.assign({ activa: true, mapa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.nombre + ', ' + t.direccion) }, t)),
+    promotoras, programacion, canjes, asistencia, merch, fotos, incidencias, stock, meta: C.META_DIARIA, unidades_por_merch: C.UNIDADES_POR_MERCH,
+    fecha_inicio: mover('2026-12-17'), hora_ingreso: '09:00', carpeta_fotos: '', activos_hoy: [...new Set(asistencia.filter(a => a.fecha === hoyL()).map(a => a.tienda))],
+    equipo: promotoras.map((p, i) => ({ nombre: p.nombre, rol: 'promotora', usuario: p.usuario, celular: i % 3 ? '9' + String(10000000 + i * 1234567).slice(0, 8) : '' })) };
+}
+function demoEnviar(b) {
+  const pn = u => promNombre(u);
+  if (b.tipo === 'prog_guardar') {
+    const f = b.fila, otras = D.programacion.filter(r => r.id !== f.id);
+    if (otras.some(r => r.fecha === f.fecha && r.tienda === f.tienda)) return { ok: false, error: nomTienda(f.tienda) + ' ya está programada ese día' };
+    if (otras.some(r => r.fecha === f.fecha && r.promotora === f.promotora)) return { ok: false, error: pn(f.promotora) + ' ya tiene tienda ese día' };
+    const fila = { id: f.id || f.fecha + '_' + f.tienda, fecha: f.fecha, tienda: f.tienda, promotora: f.promotora, promotora_nombre: pn(f.promotora), supervisor: f.supervisor || 'Supervisor', meta: f.meta === '' ? C.META_DIARIA : Number(f.meta) };
+    return { ok: true, programacion: otras.concat([fila]) };
+  }
+  if (b.tipo === 'prog_borrar') return { ok: true, programacion: D.programacion.filter(r => r.id !== b.id) };
+  if (b.tipo === 'tienda_guardar') {
+    const f = b.fila, id = f.id || norm(f.nombre.replace(/^tambo\+?/i, ''));
+    const t = { id, nombre: f.nombre, distrito: f.distrito, direccion: f.direccion, mapa: f.mapa, activa: true };
+    return { ok: true, id, tiendas: D.tiendas.filter(x => x.id !== id).concat([t]) };
+  }
+  if (b.tipo === 'promotora_guardar') {
+    const p = b.nombre.split(/\s+/); if (p.length < 2) return { ok: false, error: 'Escribe nombre y apellido' };
+    const usuario = norm(p[0] + (p.length >= 4 ? p[2] : p[1]));
+    return { ok: true, usuario, clave: 'demo1234', promotoras: D.promotoras.concat([{ usuario, nombre: b.nombre }]) };
+  }
+  return { ok: true };
+}
+
+cargar();
+setInterval(() => { if (!document.hidden && !$('#vDash').hidden && $('#lb').hidden && tab !== 'Prog') cargar(); }, 120000);
+</script>
+</body>
+</html>
